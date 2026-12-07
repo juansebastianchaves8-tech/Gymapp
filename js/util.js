@@ -77,6 +77,25 @@ export function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n));
 }
 
+// Moves arr[from] to index `to` in place. Out-of-range moves are ignored.
+export function moveItem(arr, from, to) {
+  if (to < 0 || to >= arr.length || from === to) return;
+  const [item] = arr.splice(from, 1);
+  arr.splice(to, 0, item);
+}
+
+// Up / down / remove buttons for an exercise card header. The ends get a
+// disabled arrow rather than none, so the buttons don't shift around.
+export function exerciseActionsHtml(index, count, removeClass, removeLabel) {
+  return `
+    <div class="exercise-actions">
+      <button type="button" class="icon-btn move-btn move-up-btn" aria-label="Move up" ${index === 0 ? 'disabled' : ''}>↑</button>
+      <button type="button" class="icon-btn move-btn move-down-btn" aria-label="Move down" ${index === count - 1 ? 'disabled' : ''}>↓</button>
+      <button type="button" class="icon-btn danger ${removeClass}" aria-label="${removeLabel}">✕</button>
+    </div>
+  `;
+}
+
 export function el(html) {
   const t = document.createElement('template');
   t.innerHTML = html.trim();

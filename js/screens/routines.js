@@ -1,5 +1,5 @@
 import { getRoutines, saveRoutine, deleteRoutine, getExercises } from '../db.js';
-import { el, escapeHtml } from '../util.js';
+import { el, escapeHtml, moveItem, exerciseActionsHtml } from '../util.js';
 import { navigate } from '../router.js';
 import { pickExercise } from '../components/exercisePicker.js';
 import { showToast } from '../components/toast.js';
@@ -101,7 +101,7 @@ export async function renderRoutineEditor(container, params) {
         <div class="exercise-block">
           <div class="exercise-header">
             <h3>${escapeHtml(ex ? ex.name : 'Unknown')}</h3>
-            <button type="button" class="icon-btn danger remove-btn" aria-label="Remove">✕</button>
+            ${exerciseActionsHtml(idx, routine.exercises.length, 'remove-btn', 'Remove')}
           </div>
           <div class="field-row">
             <div class="field">
@@ -125,6 +125,14 @@ export async function renderRoutineEditor(container, params) {
       `);
       row.querySelector('.remove-btn').addEventListener('click', () => {
         routine.exercises.splice(idx, 1);
+        renderExList();
+      });
+      row.querySelector('.move-up-btn').addEventListener('click', () => {
+        moveItem(routine.exercises, idx, idx - 1);
+        renderExList();
+      });
+      row.querySelector('.move-down-btn').addEventListener('click', () => {
+        moveItem(routine.exercises, idx, idx + 1);
         renderExList();
       });
       row.querySelectorAll('.range-inputs input').forEach((input) => {

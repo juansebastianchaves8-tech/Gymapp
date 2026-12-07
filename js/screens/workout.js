@@ -2,7 +2,9 @@ import {
   getExercises, getRoutines, getWorkoutSessions, saveWorkoutSession, deleteWorkoutSession,
   getCardioSessions, saveCardioSession, deleteCardioSession,
 } from '../db.js';
-import { el, uid, isoDate, dayToTimestamp, formatDate, formatRange, escapeHtml } from '../util.js';
+import {
+  el, uid, isoDate, dayToTimestamp, formatDate, formatRange, escapeHtml, moveItem, exerciseActionsHtml,
+} from '../util.js';
 import { navigate } from '../router.js';
 import { pickExercise } from '../components/exercisePicker.js';
 import { pickRoutine } from '../components/routinePicker.js';
@@ -132,12 +134,12 @@ async function renderStrengthWorkout(container, params, tabsActive) {
 
   function renderList() {
     listEl.innerHTML = '';
-    draft.exercises.forEach((de) => {
-      listEl.appendChild(renderExerciseBlock(de));
+    draft.exercises.forEach((de, idx) => {
+      listEl.appendChild(renderExerciseBlock(de, idx));
     });
   }
 
-  function renderExerciseBlock(de) {
+  function renderExerciseBlock(de, idx) {
     const pr = prs.get(de.exerciseId);
     const hintParts = [
       de.targetSets || de.targetReps
@@ -153,7 +155,7 @@ async function renderStrengthWorkout(container, params, tabsActive) {
             <h3>${escapeHtml(de.name)}</h3>
             ${target}
           </div>
-          <button type="button" class="icon-btn danger remove-exercise-btn" aria-label="Remove exercise">✕</button>
+          ${exerciseActionsHtml(idx, draft.exercises.length, 'remove-exercise-btn', 'Remove exercise')}
         </div>
         <div class="set-rows"></div>
         <button type="button" class="add-set-btn">+ Add Set</button>
@@ -165,6 +167,14 @@ async function renderStrengthWorkout(container, params, tabsActive) {
 
     block.querySelector('.remove-exercise-btn').addEventListener('click', () => {
       draft.exercises = draft.exercises.filter((x) => x.key !== de.key);
+      renderList();
+    });
+    block.querySelector('.move-up-btn').addEventListener('click', () => {
+      moveItem(draft.exercises, idx, idx - 1);
+      renderList();
+    });
+    block.querySelector('.move-down-btn').addEventListener('click', () => {
+      moveItem(draft.exercises, idx, idx + 1);
       renderList();
     });
     block.querySelector('.add-set-btn').addEventListener('click', () => {

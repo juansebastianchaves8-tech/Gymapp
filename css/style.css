@@ -295,6 +295,16 @@ a { color: var(--highlight); text-decoration: none; }
   padding: 4px;
 }
 .icon-btn.danger { color: var(--danger); }
+.icon-btn:disabled { opacity: 0.25; cursor: default; }
+.exercise-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+/* Thumb-sized targets for reordering */
+.move-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--text-dim);
+  background: var(--bg-elev-2);
+}
 .add-set-btn {
   width: 100%;
   background: var(--bg-elev-2);
