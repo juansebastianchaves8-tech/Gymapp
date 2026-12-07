@@ -5,7 +5,7 @@
 // the next `install` see stale content, download fresh files into a new
 // cache, and surface as an update available in the More screen (wired in
 // js/app.js + js/swUpdate.js) instead of silently serving old code forever.
-const CACHE_VERSION = 'v13';
+const CACHE_VERSION = 'v14';
 const CACHE_NAME = `gymapp-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -24,6 +24,7 @@ const PRECACHE_URLS = [
   './js/swUpdate.js',
   './js/charts.js',
   './js/progression.js',
+  './js/workoutNames.js',
   './js/app.js',
   './js/components/modal.js',
   './js/components/toast.js',
@@ -39,6 +40,7 @@ const PRECACHE_URLS = [
   './js/screens/bodymetrics.js',
   './js/screens/settings.js',
   './js/screens/more.js',
+  './js/screens/calendar.js',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

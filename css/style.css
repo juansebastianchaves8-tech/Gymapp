@@ -383,6 +383,108 @@ a { color: var(--highlight); text-decoration: none; }
 }
 .tabs button.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 
+/* ---------- Calendar ---------- */
+.cal-header { display: flex; align-items: center; gap: 4px; margin-bottom: 12px; }
+.cal-title { margin: 0; font-size: 1.2rem; min-width: 150px; text-align: center; }
+.cal-header #cal-today { margin-left: auto; }
+
+.cal-grid { --cal-wk: 30px; }
+.cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) var(--cal-wk);
+  position: relative;
+}
+.cal-dow span { text-align: center; font-size: 0.7rem; color: var(--text-dim); padding-bottom: 6px; }
+.cal-week-row { padding-bottom: 9px; }
+/* Goal bars under the seven days: red = workout goal met, cyan = cardio goal met */
+.cal-week-row::before, .cal-week-row::after {
+  content: '';
+  display: none;
+  position: absolute;
+  left: 4px;
+  right: calc(var(--cal-wk) + 4px);
+  height: 3px;
+  border-radius: 2px;
+}
+.cal-week-row::before { bottom: 5px; background: var(--accent); }
+.cal-week-row::after { bottom: 0; background: var(--highlight); }
+.cal-week-row.goal-workout::before, .cal-week-row.goal-cardio::after { display: block; }
+
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 56px;
+  padding: 4px 0;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.cal-day.is-outside { opacity: 0.35; }
+.cal-day.is-selected { background: var(--bg-elev); }
+.cal-num {
+  width: 26px;
+  height: 26px;
+  line-height: 22px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+.cal-day.is-today .cal-num { border-color: var(--accent); }
+.cal-icons { display: flex; gap: 2px; min-height: 18px; }
+
+.cal-ico { display: inline-flex; width: 18px; height: 18px; flex-shrink: 0; vertical-align: middle; }
+.cal-ico svg { width: 100%; height: 100%; }
+.cal-ico-workout { background: var(--accent); border-radius: 999px; padding: 3px; }
+.cal-ico-workout svg { fill: #ffffff; }
+.cal-ico-cardio svg { fill: var(--highlight); }
+
+.cal-week {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  border-left: 1px solid var(--border);
+}
+.cal-week-item { opacity: 0.18; filter: grayscale(1); }
+.cal-week-item.is-logged { opacity: 1; filter: none; }
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 6px 0 14px;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+.cal-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.cal-legend .cal-ico { width: 15px; height: 15px; }
+.cal-key { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
+.cal-key-workout { background: var(--accent); }
+.cal-key-cardio { background: var(--highlight); }
+
+.cal-detail h3 { margin-bottom: 4px; }
+.cal-entry { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.cal-entry-title { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.cal-set-line { display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; margin-top: 6px; }
+.cal-set-name { color: var(--text-dim); }
+.cal-set-list { text-align: right; }
+.cal-week-summary { margin-top: 14px; }
+.cal-goals { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 0.85rem; }
+.cal-goals > span { padding: 2px 9px; border-radius: 999px; background: var(--bg-elev-2); }
+.cal-goals .is-met-workout { background: var(--accent); color: #ffffff; font-weight: 700; }
+.cal-goals .is-met-cardio { background: var(--highlight); color: #000000; font-weight: 700; }
+.cal-week-line { font-size: 0.85rem; padding: 3px 0; }
+.cal-week-line.is-missing { color: var(--text-faint); }
+
 /* ---------- Misc ---------- */
 .badge {
   display: inline-block;

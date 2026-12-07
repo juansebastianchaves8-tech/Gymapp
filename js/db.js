@@ -4,6 +4,7 @@
 import { openDB } from 'https://cdn.jsdelivr.net/npm/idb@8/+esm';
 import { uid, getWeekStart, isoDate, parseLocalDate, round1 } from './util.js';
 import { DEFAULT_EXERCISES } from './exercises-seed.js';
+import { workoutName } from './workoutNames.js';
 
 const DB_NAME = 'gymapp';
 const DB_VERSION = 2;
@@ -104,6 +105,22 @@ export async function ensureSeeded() {
       overallStreakCount: settings.overallStreakCount ?? 0,
     });
   }
+
+  await nameUnnamedWorkouts(db);
+}
+
+// Workout names are saved with each workout so renaming or deleting a routine
+// never changes them. Workouts saved before names existed (or restored from an
+// older backup) get their name worked out once from today's routines, then keep it.
+async function nameUnnamedWorkouts(db) {
+  const [sessions, routines, exercises] = await Promise.all([
+    db.getAll('workoutSessions'), db.getAll('routines'), db.getAll('exercises'),
+  ]);
+  const unnamed = sessions.filter((s) => !s.name);
+  if (!unnamed.length) return;
+  const tx = db.transaction('workoutSessions', 'readwrite');
+  for (const s of unnamed) await tx.store.put({ ...s, name: workoutName(s, routines, exercises) });
+  await tx.done;
 }
 
 // ---- Generic helpers ----

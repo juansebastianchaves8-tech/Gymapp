@@ -11,6 +11,7 @@ import { pickRoutine } from '../components/routinePicker.js';
 import { triggerSync } from '../sync.js';
 import { showToast } from '../components/toast.js';
 import { bestSetsByExercise, lastSetsByExercise, suggestWeight } from '../progression.js';
+import { workoutName } from '../workoutNames.js';
 
 function tabsBar(active) {
   return `
@@ -72,7 +73,16 @@ async function renderStrengthWorkout(container, params, tabsActive) {
   }
 
   const isEdit = Boolean(existingSession);
-  const draft = { exercises: [], date: existingSession ? existingSession.date : new Date().toISOString() };
+  // `routines` ({ id, name }) records which routines the workout came from, so
+  // the calendar can name it. Edits keep whatever the session already had.
+  const draft = {
+    exercises: [],
+    routines: existingSession ? [...(existingSession.routines || [])] : [],
+    date: existingSession ? existingSession.date : new Date().toISOString(),
+  };
+  function noteRoutine(r) {
+    if (!draft.routines.some((x) => x.id === r.id)) draft.routines.push({ id: r.id, name: r.name });
+  }
 
   if (existingSession) {
     for (const se of existingSession.exercises) {
@@ -89,6 +99,7 @@ async function renderStrengthWorkout(container, params, tabsActive) {
       });
     }
   } else if (routine) {
+    noteRoutine(routine);
     for (const re of routine.exercises) {
       const ex = exercises.find((e) => e.id === re.exerciseId);
       draft.exercises.push(newDraftExercise(re.exerciseId, ex ? ex.name : 'Unknown exercise', re));
@@ -113,6 +124,10 @@ async function renderStrengthWorkout(container, params, tabsActive) {
         <div class="field">
           <label>Date</label>
           <input type="date" id="session-date" value="${dateInputValue}" />
+        </div>
+        <div class="field">
+          <label>Workout name</label>
+          <input type="text" id="session-name" value="${escapeHtml(existingSession.name || '')}" placeholder="Leave blank to name it from its routine" />
         </div>
       ` : ''}
       <div id="exercise-list"></div>
@@ -225,6 +240,7 @@ async function renderStrengthWorkout(container, params, tabsActive) {
 
     let added = 0;
     let skipped = 0;
+    noteRoutine(chosen);
     for (const re of chosen.exercises) {
       if (draft.exercises.some((d) => d.exerciseId === re.exerciseId)) { skipped++; continue; }
       const ex = exercises.find((e) => e.id === re.exerciseId);
@@ -278,11 +294,29 @@ async function renderStrengthWorkout(container, params, tabsActive) {
       }
     }
 
-    await saveWorkoutSession({
+    // Keep only routines that still have an exercise in what's being saved
+    // (a deleted routine can't be checked, so it's kept). Workouts saved before
+    // routines were recorded have no `routines`; editing one leaves it absent,
+    // so the calendar keeps guessing its name from the exercises.
+    const savedIds = new Set(sessionExercises.map((se) => se.exerciseId));
+    const allRoutines = await getRoutines();
+    const routinesUsed = draft.routines.filter((r) => {
+      const current = allRoutines.find((x) => x.id === r.id);
+      return !current || current.exercises.some((re) => savedIds.has(re.exerciseId));
+    });
+
+    const session = {
       id: isEdit ? existingSession.id : uid(),
       date: sessionDate,
       exercises: sessionExercises,
-    });
+      ...(routinesUsed.length || existingSession?.routines ? { routines: routinesUsed } : {}),
+    };
+    // The name is fixed once saved: routine renames or deletions don't touch
+    // it. When editing, only the name field changes it; blank works it out again.
+    const typedName = isEdit ? container.querySelector('#session-name').value.trim() : '';
+    session.name = typedName || workoutName(session, allRoutines, exercises);
+
+    await saveWorkoutSession(session);
     triggerSync();
     showToast(isEdit ? 'Workout updated' : 'Workout saved');
     navigate(isEdit ? '/workout/history' : '/home');

@@ -14,6 +14,7 @@ import { renderSleep } from './screens/sleep.js';
 import { renderBodyMetrics } from './screens/bodymetrics.js';
 import { renderSettings } from './screens/settings.js';
 import { renderMore } from './screens/more.js';
+import { renderCalendar } from './screens/calendar.js';
 
 async function boot() {
   await ensureSeeded();
@@ -27,6 +28,7 @@ async function boot() {
   registerRoute('/routines', renderRoutines);
   registerRoute('/routines/new', renderRoutineEditor);
   registerRoute('/routines/edit/:id', renderRoutineEditor);
+  registerRoute('/calendar', renderCalendar);
   registerRoute('/progress', renderProgress);
   registerRoute('/nutrition', renderNutrition);
   registerRoute('/sleep', renderSleep);

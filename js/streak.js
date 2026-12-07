@@ -8,7 +8,7 @@
 import { getSettings, updateSettings, getWorkoutSessions, getCardioSessions } from './db.js';
 import { getWeekStart, addDays, isoDate, parseLocalDate } from './util.js';
 
-function countInWeek(sessions, weekStartISO) {
+export function countInWeek(sessions, weekStartISO) {
   const start = parseLocalDate(weekStartISO);
   const end = addDays(start, 7);
   return sessions.filter((s) => {
